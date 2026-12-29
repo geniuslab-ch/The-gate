@@ -26,6 +26,7 @@ Pulse and Muse are visible to each other and to Lumen. Lumen browses invisibly.
 8. If the same Lumen has an accepted match with one Pulse and one Muse, the house may propose a three-person room. Lumen stays unnamed there unless they reveal. Pulse and Muse see each other by name, because they were never hidden from each other.
 9. A mutual hold between a Pulse and a Muse is a named correspondence. It is not a Lumen match and must not borrow the anonymous pattern.
 10. The Muse’s written brief and notes unlock only inside an open room. They are not on the card.
+11. The projection wheel is Lumen’s alone. Generating or keeping a picture sends nothing and opens no room. Holding both, afterwards, is the ordinary unnamed interest.
 
 ## Screens
 
@@ -65,7 +66,19 @@ A system line, not a celebration: “The conversation is open. Lumen stays unnam
 
 The room is correspondence, not a bubble chat. Names in small caps, the line in display type. Lumen’s messages are labeled “Lumen” until a reveal.
 
-### 5. After the match
+### 5. Projection wheel — Lumen only
+
+A fourth tab, Wheel / Roue. Pulse and Muse never see it.
+
+Two arcs of one instrument. Muse stills stay on the left. Pulse stills stay on the right. Each side rotates on its own, so any room can be aligned with any concept. The gold line is the alignment.
+
+Project is one action. It sends nothing. The house takes the Pulse photograph and restages only light, material, and atmosphere from the Muse’s written concept — same architecture, no people, no type, no logo. The result is full screen and private.
+
+From that screen, Lumen may keep the picture, or hold both cards and enter the ordinary unnamed match. Keeping is not a match. Projecting is not a match. There is no notice on the other side.
+
+If a restage cannot be made, the same screen shows the room under that concept’s light, still private, still unsent.
+
+### 6. After the match
 
 - Correspondence.
 - Dossier: for a Muse, the written concept and operating notes; for a Pulse, the room’s facts (seats, lease, licence, what will not change).
@@ -107,4 +120,4 @@ Already in the house when you enter:
 - La Mezzanine has held Inès’s card. Léa has held Salle Basse’s card.
 - Some films return a hold on their own (Atelier do Rio, Léa). Others stay silent. Silence is part of the product.
 
-Reveal never appears for Pulse or Muse. A dossier never appears on the film.
+Reveal never appears for Pulse or Muse. A dossier never appears on the film. The wheel never appears for Pulse or Muse, and a projection never creates a signal.

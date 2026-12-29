@@ -78,6 +78,31 @@
   mix-blend-mode: overlay;
 }
 
+.grade-photo-muse-lea {
+  filter: saturate(0.8) contrast(1.05) sepia(0.28);
+}
+.grade-photo-muse-ada {
+  filter: saturate(0.28) contrast(1.12) brightness(0.96);
+}
+.grade-photo-muse-marco {
+  filter: saturate(0.75) sepia(0.12) brightness(1.06);
+}
+.grade-photo-muse-ines {
+  filter: saturate(0.72) contrast(1.12) sepia(0.4) brightness(0.82);
+}
+.grade-wash-muse-lea {
+  background: radial-gradient(ellipse at 50% 78%, rgba(198, 161, 90, 0.42), rgba(18, 28, 16, 0.5) 72%);
+}
+.grade-wash-muse-ada {
+  background: linear-gradient(180deg, rgba(168, 178, 184, 0.38), rgba(10, 14, 16, 0.55));
+}
+.grade-wash-muse-marco {
+  background: linear-gradient(180deg, rgba(86, 118, 148, 0.42), rgba(176, 112, 52, 0.22) 78%);
+}
+.grade-wash-muse-ines {
+  background: radial-gradient(ellipse at 50% 72%, rgba(168, 64, 18, 0.4), rgba(8, 6, 4, 0.62));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lumen-in,
   .lumen-drift {

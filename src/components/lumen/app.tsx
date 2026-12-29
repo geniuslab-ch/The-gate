@@ -3,6 +3,7 @@ import { copy, type Role } from "@/lib/lumen/content";
 import { signalCount, useLumen } from "@/lib/lumen/store";
 import { Feed } from "@/components/lumen/feed";
 import { ChatRoom, Salon, Signals } from "@/components/lumen/rooms";
+import { Wheel } from "@/components/lumen/wheel";
 
 export function LumenApp() {
   const [ready, setReady] = useState(false);
@@ -156,15 +157,17 @@ function Shell() {
         {screen === "feed" ? <Feed /> : null}
         {screen === "signals" ? <Signals /> : null}
         {screen === "salon" ? <Salon /> : null}
+        {screen === "wheel" && perspective === "lumen" ? <Wheel /> : null}
         {screen === "chat" ? <ChatRoom /> : null}
       </main>
       {chatting ? null : (
-        <nav className="grid grid-cols-3 border-t border-line">
+        <nav className={`grid border-t border-line ${perspective === "lumen" ? "grid-cols-4" : "grid-cols-3"}`}>
           {(
             [
               ["feed", dict.discover],
               ["signals", dict.signals],
               ["salon", dict.salon],
+              ...(perspective === "lumen" ? [["wheel", dict.wheel] as const] : []),
             ] as const
           ).map(([id, label]) => (
             <button

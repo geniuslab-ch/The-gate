@@ -99,6 +99,17 @@ type Dict = {
   direct: string;
   fromLumen: string;
   reply: string;
+  wheel: string;
+  project: string;
+  projectPrivate: string;
+  projecting: string;
+  study: string;
+  restaged: string;
+  keep: string;
+  kept: string;
+  holdBoth: string;
+  heldBoth: string;
+  projectHint: string;
 };
 
 export const copy: Record<Lang, Dict> = {
@@ -132,6 +143,7 @@ export const copy: Record<Lang, Dict> = {
       "A Lumen’s interest arrives unnamed. The room opens only if the other person returns it.",
       "Only Lumen can reveal. No one can ask, and no one can force it.",
       "When Lumen has an agreement with both a room and a concept, a three-way room can open. Lumen stays unnamed inside it unless they choose otherwise.",
+      "The wheel belongs to Lumen alone. A projection is private. It is not sent, and it is not a match.",
     ],
     regardHint:
       "Each regard is a way into the same house. What you hold as Lumen reaches the other person unnamed.",
@@ -185,6 +197,17 @@ export const copy: Record<Lang, Dict> = {
     direct: "Direct",
     fromLumen: "Lumen",
     reply: "I don’t know who you are. We can begin without that.",
+    wheel: "Wheel",
+    project: "Project",
+    projectPrivate: "Private. Pulse and Muse are not told.",
+    projecting: "Projecting onto the room. This stays with you.",
+    study: "The room, under this light.",
+    restaged: "The room, restaged.",
+    keep: "Keep",
+    kept: "Kept",
+    holdBoth: "Hold both",
+    heldBoth: "Both held. Nothing about you was shown.",
+    projectHint: "Turn each side. Align a room with a concept.",
   },
   fr: {
     tagline: "Le capital, la salle, et le concept. Sans bruit.",
@@ -216,6 +239,7 @@ export const copy: Record<Lang, Dict> = {
       "L’intérêt d’un Lumen arrive sans nom. La salle ne s’ouvre que si l’autre y répond.",
       "Seul Lumen peut se révéler. Personne ne peut le demander, ni le forcer.",
       "Quand Lumen a un accord avec une salle et avec un concept, une conversation à trois peut s’ouvrir. Lumen y reste anonyme, sauf s’il en décide autrement.",
+      "La roue n’appartient qu’à Lumen. Une projection reste privée. Elle n’est pas envoyée, et ce n’est pas un accord.",
     ],
     regardHint:
       "Chaque regard est une entrée dans la même maison. Ce que vous retenez comme Lumen parvient à l’autre sans nom.",
@@ -269,6 +293,17 @@ export const copy: Record<Lang, Dict> = {
     direct: "Direct",
     fromLumen: "Lumen",
     reply: "Je ne sais pas qui vous êtes. Nous pouvons commencer sans cela.",
+    wheel: "Roue",
+    project: "Projeter",
+    projectPrivate: "Privé. Pulse et Muse ne sont pas prévenus.",
+    projecting: "Projection sur la salle. Cela reste avec vous.",
+    study: "La salle, sous cette lumière.",
+    restaged: "La salle, reprise.",
+    keep: "Garder",
+    kept: "Gardée",
+    holdBoth: "Retenir les deux",
+    heldBoth: "Les deux sont retenus. Rien de vous n’a été montré.",
+    projectHint: "Tournez chaque côté. Alignez une salle et un concept.",
   },
 };
 

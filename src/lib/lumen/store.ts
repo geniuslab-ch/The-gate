@@ -31,7 +31,15 @@ export type Trio = {
 
 type PeerLike = { from: string; to: string };
 
-type Screen = "feed" | "signals" | "salon" | "chat";
+type Screen = "feed" | "signals" | "salon" | "chat" | "wheel";
+
+export type KeptProjection = {
+  id: string;
+  pulseId: string;
+  museId: string;
+  url: string | null;
+  at: number;
+};
 
 type State = {
   lang: Lang;
@@ -48,6 +56,8 @@ type State = {
   peerLikes: PeerLike[];
   peerMessages: Record<string, Msg[]>;
   trios: Trio[];
+  projections: KeptProjection[];
+  keepProjection: (pulseId: string, museId: string, url: string | null) => void;
   setLang: (lang: Lang) => void;
   enter: (role: Role) => void;
   setPerspective: (role: Role) => void;
@@ -127,6 +137,7 @@ function blank(): Pick<
   | "peerLikes"
   | "peerMessages"
   | "trios"
+  | "projections"
 > {
   return {
     entered: false,
@@ -142,6 +153,7 @@ function blank(): Pick<
     peerLikes: seedPeer(),
     peerMessages: {},
     trios: [],
+    projections: [],
   };
 }
 
@@ -159,7 +171,10 @@ export const useLumen = create<State>()(
       setPerspective: (role) =>
         set({ perspective: role, screen: "feed", chat: null, dossierId: null, maison: false }),
       setPrivateName: (name) => set({ privateName: name.slice(0, 48) }),
-      setScreen: (screen) => set({ screen, dossierId: null, maison: false }),
+      setScreen: (screen) => {
+        if (screen === "wheel" && get().perspective !== "lumen") return;
+        set({ screen, dossierId: null, maison: false });
+      },
       openChat: (chat) => set({ chat, screen: "chat", dossierId: null, maison: false }),
       closeChat: () => set({ screen: "salon", chat: null, dossierId: null }),
       setMaison: (maison) => set({ maison }),
@@ -351,6 +366,14 @@ export const useLumen = create<State>()(
         });
       },
       reset: () => set({ lang: get().lang, ...blank() }),
+      keepProjection: (pulseId, museId, url) => {
+        const existing = get().projections.find(
+          (item) => item.pulseId === pulseId && item.museId === museId && item.url === url,
+        );
+        if (existing) return;
+        const next: KeptProjection = { id: uid("prj"), pulseId, museId, url, at: Date.now() };
+        set({ projections: [next, ...get().projections].slice(0, 12) });
+      },
     }),
     {
       name: "lumen-house",
@@ -372,6 +395,7 @@ export const useLumen = create<State>()(
         peerLikes: state.peerLikes,
         peerMessages: state.peerMessages,
         trios: state.trios,
+        projections: state.projections,
       }),
     },
   ),
