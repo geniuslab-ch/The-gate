@@ -103,9 +103,15 @@
   background: radial-gradient(ellipse at 50% 72%, rgba(168, 64, 18, 0.4), rgba(8, 6, 4, 0.62));
 }
 
+.reel-track {
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lumen-in,
-  .lumen-drift {
+  .lumen-drift,
+  .reel-track {
     animation: none;
+    transition: none;
   }
 }

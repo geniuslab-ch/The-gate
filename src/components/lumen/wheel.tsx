@@ -1,18 +1,10 @@
-import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { copy, PROFILES, tx, type Profile } from "@/lib/lumen/content";
 import { projectRoom } from "@/lib/lumen/project";
 import { useLumen, type KeptProjection } from "@/lib/lumen/store";
 
 const MUSES = PROFILES.filter((profile) => profile.role === "muse");
 const PULSES = PROFILES.filter((profile) => profile.role === "pulse");
-
-function offsetOf(index: number, active: number, count: number) {
-  let delta = (index - active) % count;
-  if (delta > count / 2) delta -= count;
-  if (delta < -count / 2) delta += count;
-  return delta;
-}
 
 export function Wheel() {
   const lang = useLumen((state) => state.lang);
@@ -61,45 +53,49 @@ export function Wheel() {
     setPhase("idle");
   }
 
+  function turn(which: "muse" | "pulse", direction: number) {
+    const count = which === "muse" ? MUSES.length : PULSES.length;
+    const set = which === "muse" ? setMuseIndex : setPulseIndex;
+    set((value) => (value + direction + count) % count);
+  }
+
   if (!muse || !pulse) return null;
 
   return (
     <section className="relative flex h-full flex-col">
-      <div className="flex-1 overflow-y-auto px-5 py-4">
+      <header className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
         <p className="text-xs tracking-widest text-gold uppercase">{dict.wheel}</p>
-        <h1 className="mt-2 font-display text-4xl leading-none">{dict.project}</h1>
-        <p className="mt-3 max-w-xs text-sm leading-relaxed text-stone">{dict.projectPrivate}</p>
-        <div className="relative mx-auto mt-6 h-80 w-full max-w-sm">
-          <div className="pointer-events-none absolute top-8 right-6 bottom-8 left-6 rounded-full border border-line" />
-          <div className="pointer-events-none absolute top-1/2 right-10 left-10 h-px -translate-y-1/2 bg-gold" />
-          <Half
+        <p className="max-w-40 text-right text-xs leading-relaxed text-stone">{dict.projectPrivate}</p>
+      </header>
+      <div className="relative min-h-0 flex-1">
+        <div className="grid h-full grid-cols-2">
+          <Reel
             items={MUSES}
             active={museIndex}
-            side="muse"
-            onStep={(direction) => setMuseIndex((value) => (value + direction + MUSES.length) % MUSES.length)}
+            onStep={(direction) => turn("muse", direction)}
+            onPick={setMuseIndex}
           />
-          <Half
+          <Reel
             items={PULSES}
             active={pulseIndex}
-            side="pulse"
-            onStep={(direction) => setPulseIndex((value) => (value + direction + PULSES.length) % PULSES.length)}
+            onStep={(direction) => turn("pulse", direction)}
+            onPick={setPulseIndex}
           />
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-4 text-center">
-          <PairCaption profile={muse} />
-          <PairCaption profile={pulse} />
-        </div>
-        <p className="mt-4 text-center font-display text-xl leading-snug text-stone italic">{dict.projectHint}</p>
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px bg-gold" />
+      </div>
+      <div className="px-5 pt-3 pb-4">
+        <p className="text-center font-display text-lg leading-snug text-stone italic">{dict.projectHint}</p>
         <button
           type="button"
           onClick={project}
           disabled={phase === "working"}
-          className="mt-5 min-h-12 w-full bg-gold text-xs tracking-widest text-night uppercase disabled:bg-panel disabled:text-stone"
+          className="mt-3 min-h-12 w-full bg-gold text-xs tracking-widest text-night uppercase disabled:bg-panel disabled:text-stone"
         >
           {dict.project}
         </button>
         {kept.length > 0 ? (
-          <div className="mt-6 flex gap-3 overflow-x-auto pb-2">
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
             {kept.map((item) => (
               <KeptThumb
                 key={item.id}
@@ -134,9 +130,7 @@ export function Wheel() {
                 )}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-transparent to-night/70" />
                 <div className="absolute right-0 bottom-0 left-0 px-5 py-5">
-                  <p className="text-xs tracking-widest text-gold uppercase">
-                    {resultUrl ? dict.restaged : dict.study}
-                  </p>
+                  <p className="text-xs tracking-widest text-gold uppercase">{resultUrl ? dict.restaged : dict.study}</p>
                   <p className="mt-2 font-display text-3xl leading-tight">
                     {tx(lang, pulse.place)}
                     <span className="text-stone"> / </span>
@@ -146,11 +140,7 @@ export function Wheel() {
                 </div>
               </div>
               <div className="grid grid-cols-3 border-t border-line">
-                <button
-                  type="button"
-                  onClick={() => setPhase("idle")}
-                  className="min-h-14 text-xs tracking-widest text-stone uppercase"
-                >
+                <button type="button" onClick={() => setPhase("idle")} className="min-h-14 text-xs tracking-widest text-stone uppercase">
                   {dict.close}
                 </button>
                 <button
@@ -160,11 +150,7 @@ export function Wheel() {
                 >
                   {saved ? dict.kept : dict.keep}
                 </button>
-                <button
-                  type="button"
-                  onClick={holdBoth}
-                  className="min-h-14 text-xs tracking-widest text-ink uppercase"
-                >
+                <button type="button" onClick={holdBoth} className="min-h-14 text-xs tracking-widest text-ink uppercase">
                   {dict.holdBoth}
                 </button>
               </div>
@@ -176,77 +162,69 @@ export function Wheel() {
   );
 }
 
-function Half({
+function Reel({
   items,
   active,
-  side,
   onStep,
+  onPick,
 }: {
   items: Profile[];
   active: number;
-  side: "muse" | "pulse";
   onStep: (direction: number) => void;
+  onPick: (index: number) => void;
 }) {
+  const lang = useLumen((state) => state.lang);
+  const drag = useRef({ y: 0, moved: false });
+
   return (
     <div
-      className={`absolute top-0 bottom-0 ${side === "muse" ? "left-0 w-1/2" : "right-0 w-1/2"}`}
+      className="relative h-full overflow-hidden"
+      style={{ containerType: "size", touchAction: "none" }}
       onPointerDown={(event) => {
-        const start = event.clientY;
+        drag.current = { y: event.clientY, moved: false };
         event.currentTarget.setPointerCapture(event.pointerId);
-        event.currentTarget.onpointerup = (up) => {
-          const delta = up.clientY - start;
-          if (delta > 28) onStep(-1);
-          else if (delta < -28) onStep(1);
-        };
+      }}
+      onPointerMove={(event) => {
+        if (Math.abs(event.clientY - drag.current.y) > 8) drag.current.moved = true;
+      }}
+      onPointerUp={(event) => {
+        const delta = event.clientY - drag.current.y;
+        if (delta > 36) onStep(-1);
+        else if (delta < -36) onStep(1);
       }}
     >
-      <button
-        type="button"
-        onClick={() => onStep(-1)}
-        className="absolute top-0 left-1/2 z-10 grid h-11 w-11 -translate-x-1/2 place-items-center text-stone"
-        aria-label="Previous"
+      <div
+        className="reel-track absolute inset-x-0 flex flex-col"
+        style={{ top: "13cqh", gap: "4cqh", transform: `translateY(calc(${-active} * 78cqh))` }}
       >
-        <ChevronUp className="size-4" />
-      </button>
-      {items.map((item, index) => {
-        const delta = offsetOf(index, active, items.length);
-        if (Math.abs(delta) > 1) return null;
-        const angle = (side === "muse" ? 0 : 180) + delta * 52;
-        const rad = (angle * Math.PI) / 180;
-        const x = Math.cos(rad) * 46;
-        const y = Math.sin(rad) * 108;
-        const chosen = delta === 0;
-        return (
-          <img
-            key={item.id}
-            src={item.image}
-            alt=""
-            draggable={false}
-            className={`absolute top-1/2 left-1/2 object-cover ${chosen ? "z-10 h-24 w-16" : "h-14 w-10 opacity-50"}`}
-            style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}
-          />
-        );
-      })}
-      <button
-        type="button"
-        onClick={() => onStep(1)}
-        className="absolute bottom-0 left-1/2 z-10 grid h-11 w-11 -translate-x-1/2 place-items-center text-stone"
-        aria-label="Next"
-      >
-        <ChevronDown className="size-4" />
-      </button>
-    </div>
-  );
-}
-
-function PairCaption({ profile }: { profile: Profile }) {
-  const lang = useLumen((state) => state.lang);
-  const label = profile.role === "muse" ? profile.name : tx(lang, profile.place);
-  return (
-    <div>
-      <p className="text-xs tracking-widest text-stone uppercase">{profile.role}</p>
-      <p className="mt-1 font-display text-2xl leading-tight">{label}</p>
-      <p className="text-sm text-stone">{tx(lang, profile.city)}</p>
+        {items.map((item, index) => {
+          const chosen = index === active;
+          const label = item.role === "muse" ? item.name : tx(lang, item.place);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={chosen ? "true" : undefined}
+              aria-label={label}
+              onClick={() => {
+                if (drag.current.moved) return;
+                onPick(index);
+              }}
+              className={`relative w-full shrink-0 overflow-hidden text-left transition-opacity duration-700 ${chosen ? "opacity-100" : "opacity-40"}`}
+              style={{ height: "74cqh" }}
+            >
+              <img src={item.image} alt="" draggable={false} className="h-full w-full object-cover" />
+              {chosen ? (
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night via-night/75 to-transparent px-3 pt-12 pb-3">
+                  <span className="block text-[10px] tracking-widest text-gold uppercase">{item.role}</span>
+                  <span className="mt-1 block font-display text-2xl leading-none">{label}</span>
+                  <span className="mt-1 block text-xs text-stone">{tx(lang, item.city)}</span>
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -265,7 +243,7 @@ function KeptThumb({ item, onOpen }: { item: KeptProjection; onOpen: () => void 
   const pulse = PROFILES.find((profile) => profile.id === item.pulseId);
   if (!pulse) return null;
   return (
-    <button type="button" onClick={onOpen} className="h-16 w-12 shrink-0 overflow-hidden">
+    <button type="button" onClick={onOpen} className="h-14 w-10 shrink-0 overflow-hidden">
       <img src={item.url || pulse.image} alt="" className="h-full w-full object-cover" />
     </button>
   );

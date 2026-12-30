@@ -70,7 +70,7 @@ The room is correspondence, not a bubble chat. Names in small caps, the line in 
 
 A fourth tab, Wheel / Roue. Pulse and Muse never see it.
 
-Two arcs of one instrument. Muse stills stay on the left. Pulse stills stay on the right. Each side rotates on its own, so any room can be aligned with any concept. The gold line is the alignment.
+Two reels of one instrument. Muse stills stay on the left. Pulse stills stay on the right. Each reel turns on its own — drag, or tap the still that is waiting — so any room can be aligned with any concept. The chosen pair is large. The gold line is the alignment. What is not chosen stays dimmed, above and below.
 
 Project is one action. It sends nothing. The house takes the Pulse photograph and restages only light, material, and atmosphere from the Muse’s written concept — same architecture, no people, no type, no logo. The result is full screen and private.
 
