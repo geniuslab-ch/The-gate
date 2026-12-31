@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { copy, PROFILES, tx, type Profile } from "@/lib/lumen/content";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { actorId, copy, PROFILES, tx, type Profile } from "@/lib/lumen/content";
 import { FILTER_COPY, narrow } from "@/lib/lumen/filter";
 import { projectRoom } from "@/lib/lumen/project";
 import { useLumen, type KeptProjection } from "@/lib/lumen/store";
@@ -14,9 +14,12 @@ export function Wheel() {
   const openTrio = useLumen((state) => state.openTrio);
   const pairLikes = useLumen((state) => state.pairLikes);
   const interests = useLumen((state) => state.interests);
+  const perspective = useLumen((state) => state.perspective);
+  const like = useLumen((state) => state.like);
   const filter = useLumen((state) => state.filter);
-  const muses = narrow(MUSES, filter);
-  const pulses = narrow(PULSES, filter);
+  const self = actorId(perspective);
+  const muses = (perspective === "muse" ? narrow(MUSES, filter).filter((profile) => profile.id === self) : narrow(MUSES, filter));
+  const pulses = perspective === "pulse" ? narrow(PULSES, filter).filter((profile) => profile.id === self) : narrow(PULSES, filter);
   const keep = useLumen((state) => state.keepProjection);
   const kept = useLumen((state) => state.projections);
   const [museIndex, setMuseIndex] = useState(0);
@@ -55,18 +58,28 @@ export function Wheel() {
 
   function holdBoth() {
     if (!muse || !pulse) return;
-    if (!pairLikes.some((item) => item.pulseId === pulse.id && item.museId === muse.id)) likePair(pulse.id, muse.id);
+    if (perspective === "lumen") {
+      if (!pairLikes.some((item) => item.pulseId === pulse.id && item.museId === muse.id)) likePair(pulse.id, muse.id);
+    } else if (perspective === "pulse") like(muse.id);
+    else like(pulse.id);
     useLumen.setState({ notice: dict.heldBoth });
     setPhase("idle");
   }
 
+  function shuffle() {
+    if (muses.length > 1) setMuseIndex(Math.floor(Math.random() * muses.length));
+    if (pulses.length > 1) setPulseIndex(Math.floor(Math.random() * pulses.length));
+  }
+
   const paired = Boolean(muse && pulse && pairLikes.some((item) => item.pulseId === pulse.id && item.museId === muse.id));
-  const groupReady = Boolean(
-    muse &&
-      pulse &&
-      interests.some((item) => item.to === pulse.id && item.status === "accepted") &&
-      interests.some((item) => item.to === muse.id && item.status === "accepted"),
-  );
+  const groupReady =
+    perspective === "lumen" &&
+    Boolean(
+      muse &&
+        pulse &&
+        interests.some((item) => item.to === pulse.id && item.status === "accepted") &&
+        interests.some((item) => item.to === muse.id && item.status === "accepted"),
+    );
 
   function turn(which: "muse" | "pulse", direction: number) {
     const count = which === "muse" ? muses.length : pulses.length;
@@ -87,7 +100,12 @@ export function Wheel() {
     <section className="relative flex h-full flex-col">
       <header className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
         <p className="text-xs tracking-widest text-gold uppercase">{dict.wheel}</p>
-        <p className="max-w-40 text-right text-xs leading-relaxed text-stone">{dict.projectPrivate}</p>
+        <div className="text-right">
+          <p className="max-w-40 text-xs leading-relaxed text-stone">{dict.projectPrivate}</p>
+          <button type="button" onClick={shuffle} className="mt-2 min-h-11 text-xs tracking-widest text-gold uppercase">
+            {dict.random}
+          </button>
+        </div>
       </header>
       <div className="relative min-h-0 flex-1">
         <div className="grid h-full grid-cols-2">
@@ -184,13 +202,11 @@ export function Wheel() {
           ) : (
             <>
               <div className="relative min-h-0 flex-1">
-                {resultUrl ? (
-                  <img src={resultUrl} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <Study pulse={pulse} muse={muse} />
-                )}
+                <Compare before={pulse.image} cutLabel={dict.before} afterLabel={dict.after}>
+                  {resultUrl ? <img src={resultUrl} alt="" className="h-full w-full object-cover" /> : <Study pulse={pulse} muse={muse} />}
+                </Compare>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-transparent to-night/70" />
-                <div className="absolute right-0 bottom-0 left-0 px-5 py-5">
+                <div className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 px-5 py-5">
                   <p className="text-xs tracking-widest text-gold uppercase">{resultUrl ? dict.restaged : dict.study}</p>
                   <p className="mt-2 font-display text-3xl leading-tight">
                     {tx(lang, pulse.place)}
@@ -232,6 +248,40 @@ export function Wheel() {
         </div>
       ) : null}
     </section>
+  );
+}
+
+function Compare({
+  before,
+  cutLabel,
+  afterLabel,
+  children,
+}: {
+  before: string;
+  cutLabel: string;
+  afterLabel: string;
+  children: ReactNode;
+}) {
+  const [cut, setCut] = useState(52);
+  return (
+    <div className="relative h-full">
+      <img src={before} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${cut}%)` }}>
+        {children}
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 z-20 w-px bg-gold" style={{ left: `${cut}%` }} />
+      <p className="pointer-events-none absolute top-4 left-4 z-20 text-xs tracking-widest text-ink uppercase">{cutLabel}</p>
+      <p className="pointer-events-none absolute top-4 right-4 z-20 text-xs tracking-widest text-gold uppercase">{afterLabel}</p>
+      <input
+        type="range"
+        min={8}
+        max={92}
+        value={cut}
+        aria-label={afterLabel}
+        onChange={(event) => setCut(Number(event.target.value))}
+        className="absolute inset-0 z-30 h-full w-full cursor-ew-resize opacity-0"
+      />
+    </div>
   );
 }
 

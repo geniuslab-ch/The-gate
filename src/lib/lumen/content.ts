@@ -55,6 +55,17 @@ type Dict = {
   places: string;
   creators: string;
   details: string;
+  home: string;
+  homeLine: string;
+  still: string;
+  roomsOpen: string;
+  waiting: string;
+  random: string;
+  before: string;
+  after: string;
+  note: string;
+  noteHint: string;
+  connect: string;
   signals: string;
   salon: string;
   pass: string;
@@ -172,6 +183,17 @@ export const copy: Record<Lang, Dict> = {
     places: "Places",
     creators: "Creators",
     details: "Details",
+    home: "Home",
+    homeLine: "The house, before the night.",
+    still: "Still unseen",
+    roomsOpen: "Open rooms",
+    waiting: "Waiting",
+    random: "Random",
+    before: "Before",
+    after: "After",
+    note: "Note",
+    noteHint: "Dates, budget, what must not change.",
+    connect: "Connect the three",
     signals: "Signals",
     salon: "Salon",
     pass: "Pass",
@@ -299,6 +321,17 @@ export const copy: Record<Lang, Dict> = {
     places: "Lieux",
     creators: "Créateurs",
     details: "Détails",
+    home: "Accueil",
+    homeLine: "La maison, avant la nuit.",
+    still: "Encore à voir",
+    roomsOpen: "Salles ouvertes",
+    waiting: "En attente",
+    random: "Aléatoire",
+    before: "Avant",
+    after: "Après",
+    note: "Note",
+    noteHint: "Dates, budget, ce qui ne doit pas changer.",
+    connect: "Relier les trois",
     signals: "Signaux",
     salon: "Salon",
     pass: "Passer",

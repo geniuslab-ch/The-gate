@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { copy, tx, type Profile } from "@/lib/lumen/content";
-import { FILTER_COPY, narrow } from "@/lib/lumen/filter";
+import { FILTER_COPY, factsOf, narrow } from "@/lib/lumen/filter";
 import { feedFor, heldYou, useLumen } from "@/lib/lumen/store";
 
 export function Feed() {
@@ -182,11 +182,15 @@ function Card({
           </div>
         </div>
       </div>
-      {dx > 24 ? (
-        <p className="absolute top-8 left-5 text-xs tracking-widest text-gold uppercase">{dict.hold}</p>
+      {dx > 36 ? (
+        <p className="absolute top-16 left-6 -rotate-12 border-2 border-gold px-3 py-1 text-sm tracking-widest text-gold uppercase">
+          {dict.hold}
+        </p>
       ) : null}
-      {dx < -24 ? (
-        <p className="absolute top-8 right-5 text-xs tracking-widest text-stone uppercase">{dict.pass}</p>
+      {dx < -36 ? (
+        <p className="absolute top-16 right-6 rotate-12 border-2 border-stone px-3 py-1 text-sm tracking-widest text-stone uppercase">
+          {dict.pass}
+        </p>
       ) : null}
     </article>
   );
@@ -290,6 +294,29 @@ function Roll({
   );
 }
 
+function Facts({ profileId, lang }: { profileId: string; lang: "en" | "fr" }) {
+  const facts = factsOf(profileId);
+  const labels = FILTER_COPY[lang];
+  if (!facts) return null;
+  const standing = facts.standing === "new" ? labels.fresh : facts.standing === "open" ? labels.open : labels.transform;
+  return (
+    <div className="mt-5 grid grid-cols-3 gap-2">
+      <Fact label={labels.capacity} value={String(facts.seats)} />
+      <Fact label={labels.budget} value={labels[facts.budget]} />
+      <Fact label={labels.status} value={standing} />
+    </div>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="border border-line px-2 py-3 text-center">
+      <p className="text-[10px] tracking-widest text-stone uppercase">{label}</p>
+      <p className="mt-1 text-sm text-ink">{value}</p>
+    </div>
+  );
+}
+
 function Detail({
   profile,
   onClose,
@@ -319,6 +346,7 @@ function Detail({
           </p>
           <h2 className="mt-3 font-display text-4xl leading-tight">{tx(lang, profile.docTitle)}</h2>
           <p className="mt-2 text-sm text-stone">{profile.role === "muse" ? profile.name : tx(lang, profile.place)}</p>
+          <Facts profileId={profile.id} lang={lang} />
           {profile.docBody[lang].map((paragraph) => (
             <p key={paragraph} className="mt-5 text-sm leading-relaxed text-pretty">
               {paragraph}

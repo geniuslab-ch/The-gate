@@ -36,6 +36,10 @@ const FACTS: Record<string, Facts> = {
   "muse-ines": { venue: "cocktail", ambiance: "ember", budget: "mid", seats: 32, standing: "new", cityKey: "paris" },
 };
 
+export function factsOf(id: string) {
+  return FACTS[id] ?? null;
+}
+
 export const EMPTY_FILTER: FeedFilter = {
   side: "all",
   venue: "all",

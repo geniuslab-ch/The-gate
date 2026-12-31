@@ -3,6 +3,7 @@ import { copy, type Role } from "@/lib/lumen/content";
 import { signalCount, useLumen } from "@/lib/lumen/store";
 import { Feed } from "@/components/lumen/feed";
 import { FilterSheet } from "@/components/lumen/filters";
+import { Home } from "@/components/lumen/home";
 import { ChatRoom, Salon, Signals } from "@/components/lumen/rooms";
 import { Wheel } from "@/components/lumen/wheel";
 import { EMPTY_FILTER, FILTER_COPY, activeFilters } from "@/lib/lumen/filter";
@@ -233,32 +234,33 @@ function Shell() {
         </p>
       ) : null}
       <main className="relative min-h-0 flex-1">
+        {screen === "home" ? <Home /> : null}
         {screen === "feed" ? <Feed /> : null}
         {screen === "signals" ? <Signals /> : null}
         {screen === "salon" ? <Salon /> : null}
-        {screen === "wheel" && perspective === "lumen" ? <Wheel /> : null}
+        {screen === "wheel" ? <Wheel /> : null}
         {screen === "chat" ? <ChatRoom /> : null}
       </main>
       {chatting ? null : (
-        <nav className={`grid shrink-0 border-t border-line bg-night ${perspective === "lumen" ? "grid-cols-4" : "grid-cols-3"}`}>
+        <nav className="grid shrink-0 grid-cols-4 border-t border-line bg-night">
           {(
             [
+              ["home", dict.home],
               ["feed", dict.discover],
-              ["signals", dict.signals],
+              ["wheel", dict.wheel],
               ["salon", dict.salon],
-              ...(perspective === "lumen" ? [["wheel", dict.wheel] as const] : []),
             ] as const
           ).map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => setScreen(id)}
-              className={`relative min-h-14 px-1 text-[10px] tracking-[0.14em] uppercase ${screen === id ? "text-gold" : "text-stone"}`}
+              className={`relative min-h-14 px-1 text-[10px] tracking-[0.12em] uppercase ${screen === id ? "text-gold" : "text-stone"}`}
             >
               {screen === id ? <span className="absolute top-0 right-3 left-3 h-px bg-gold" /> : null}
               <span className="inline-flex items-center gap-1.5">
                 {label}
-                {id === "signals" && dot > 0 ? <span className="h-1.5 w-1.5 rounded-full bg-gold" /> : null}
+                {id === "salon" && dot > 0 ? <span className="h-1.5 w-1.5 rounded-full bg-gold" /> : null}
               </span>
             </button>
           ))}

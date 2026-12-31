@@ -32,7 +32,7 @@ export type Trio = {
 
 type PeerLike = { from: string; to: string };
 
-type Screen = "feed" | "signals" | "salon" | "chat" | "wheel";
+type Screen = "home" | "feed" | "signals" | "salon" | "chat" | "wheel";
 
 export type KeptProjection = {
   id: string;
@@ -69,11 +69,13 @@ type State = {
   pairLikes: PairLike[];
   spark: Spark | null;
   filter: FeedFilter;
+  roomNotes: Record<string, string>;
   filtersOpen: boolean;
   browse: "film" | "lists";
   setFilter: (filter: FeedFilter) => void;
   setFiltersOpen: (open: boolean) => void;
   setBrowse: (browse: "film" | "lists") => void;
+  setNote: (key: string, body: string) => void;
   keepProjection: (pulseId: string, museId: string, url: string | null) => void;
   togglePair: (pulseId: string, museId: string) => void;
   dismissSpark: () => void;
@@ -160,12 +162,13 @@ function blank(): Pick<
   | "pairLikes"
   | "spark"
   | "filter"
+  | "roomNotes"
 > {
   return {
     entered: false,
     perspective: "lumen",
     privateName: "",
-    screen: "feed",
+    screen: "home",
     chat: null,
     maison: false,
     dossierId: null,
@@ -179,6 +182,7 @@ function blank(): Pick<
     pairLikes: [],
     spark: null,
     filter: EMPTY_FILTER,
+    roomNotes: {},
   };
 }
 
@@ -196,17 +200,16 @@ export const useLumen = create<State>()(
       setFilter: (filter) => set({ filter, filtersOpen: false }),
       setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
       setBrowse: (browse) => set({ browse }),
+      setNote: (key, body) => set({ roomNotes: { ...get().roomNotes, [key]: body.slice(0, 800) } }),
       setLang: (lang) => set({ lang }),
-      enter: (role) => set({ entered: true, perspective: role, screen: "feed", maison: false, chat: null }),
+      enter: (role) => set({ entered: true, perspective: role, screen: "home", maison: false, chat: null }),
       setPerspective: (role) => {
         const current = get().perspective;
         if (current === "muse" || role === "muse") return;
-        const screen = role === "pulse" && get().screen === "wheel" ? "feed" : get().screen;
-        set({ perspective: role, screen, chat: null, dossierId: null, maison: false });
+        set({ perspective: role, screen: "home", chat: null, dossierId: null, maison: false });
       },
       setPrivateName: (name) => set({ privateName: name.slice(0, 48) }),
       setScreen: (screen) => {
-        if (screen === "wheel" && get().perspective !== "lumen") return;
         set({ screen, dossierId: null, maison: false });
       },
       openChat: (chat) => set({ chat, screen: "chat", dossierId: null, maison: false }),
@@ -482,6 +485,7 @@ export const useLumen = create<State>()(
         projections: state.projections,
         pairLikes: state.pairLikes,
         filter: state.filter,
+        roomNotes: state.roomNotes,
       }),
     },
   ),

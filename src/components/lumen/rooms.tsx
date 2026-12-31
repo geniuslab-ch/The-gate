@@ -253,6 +253,9 @@ export function ChatRoom() {
   const reveal = useLumen((state) => state.reveal);
   const setDossier = useLumen((state) => state.setDossier);
   const dossierId = useLumen((state) => state.dossierId);
+  const openTrio = useLumen((state) => state.openTrio);
+  const roomNotes = useLumen((state) => state.roomNotes);
+  const setNote = useLumen((state) => state.setNote);
   const dict = copy[lang];
   const [text, setText] = useState("");
   const [arm, setArm] = useState(false);
@@ -312,6 +315,20 @@ export function ChatRoom() {
         <p className="mt-3 text-xs tracking-widest text-gold uppercase">{view.kicker}</p>
         <h1 className="font-display text-3xl leading-tight">{view.title}</h1>
         <p className="mt-1 text-sm text-stone">{view.meta}</p>
+        {perspective === "lumen"
+          ? trioProposals({ interests, trios })
+              .filter((item) => !item.opened && view.docs.some((id) => id === item.pulseId || id === item.museId))
+              .map((item) => (
+                <button
+                  key={`${item.pulseId}-${item.museId}`}
+                  type="button"
+                  onClick={() => openTrio(item.pulseId, item.museId)}
+                  className="mt-4 min-h-11 text-xs tracking-widest text-gold uppercase"
+                >
+                  {dict.connect}
+                </button>
+              ))
+          : null}
       </header>
       <div className="flex-1 space-y-8 overflow-y-auto px-5 py-6">
         {canReveal ? (
@@ -355,6 +372,15 @@ export function ChatRoom() {
         ))}
         <div ref={endRef} />
       </div>
+      <label className="block border-t border-line px-5 py-3">
+        <span className="text-xs tracking-widest text-stone uppercase">{dict.note}</span>
+        <textarea
+          value={roomNotes[chat.kind === "peer" ? chat.key : chat.id] ?? ""}
+          onChange={(event) => setNote(chat.kind === "peer" ? chat.key : chat.id, event.target.value)}
+          placeholder={dict.noteHint}
+          className="mt-2 h-16 w-full resize-none bg-transparent text-sm leading-relaxed text-ink outline-none placeholder:text-stone"
+        />
+      </label>
       <form
         className="flex items-center gap-3 border-t border-line px-5 py-3"
         onSubmit={(event) => {
