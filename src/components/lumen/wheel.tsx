@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { copy, PROFILES, tx, type Profile } from "@/lib/lumen/content";
+import { FILTER_COPY, narrow } from "@/lib/lumen/filter";
 import { projectRoom } from "@/lib/lumen/project";
 import { useLumen, type KeptProjection } from "@/lib/lumen/store";
 
@@ -13,15 +14,19 @@ export function Wheel() {
   const openTrio = useLumen((state) => state.openTrio);
   const pairLikes = useLumen((state) => state.pairLikes);
   const interests = useLumen((state) => state.interests);
+  const filter = useLumen((state) => state.filter);
+  const muses = narrow(MUSES, filter);
+  const pulses = narrow(PULSES, filter);
   const keep = useLumen((state) => state.keepProjection);
   const kept = useLumen((state) => state.projections);
   const [museIndex, setMuseIndex] = useState(0);
   const [pulseIndex, setPulseIndex] = useState(0);
   const [phase, setPhase] = useState<"idle" | "working" | "result">("idle");
   const [resultUrl, setResultUrl] = useState<string | null>(null);
-  const muse = MUSES[museIndex] ?? MUSES[0];
-  const pulse = PULSES[pulseIndex] ?? PULSES[0];
-  const saved = kept.find((item) => item.pulseId === pulse.id && item.museId === muse.id && item.url === resultUrl);
+  const muse = muses.length ? muses[((museIndex % muses.length) + muses.length) % muses.length] : undefined;
+  const pulse = pulses.length ? pulses[((pulseIndex % pulses.length) + pulses.length) % pulses.length] : undefined;
+  const saved =
+    muse && pulse ? kept.find((item) => item.pulseId === pulse.id && item.museId === muse.id && item.url === resultUrl) : undefined;
 
   function project() {
     if (!muse || !pulse || phase !== "idle") return;
@@ -64,12 +69,19 @@ export function Wheel() {
   );
 
   function turn(which: "muse" | "pulse", direction: number) {
-    const count = which === "muse" ? MUSES.length : PULSES.length;
+    const count = which === "muse" ? muses.length : pulses.length;
+    if (!count) return;
     const set = which === "muse" ? setMuseIndex : setPulseIndex;
     set((value) => (value + direction + count) % count);
   }
 
-  if (!muse || !pulse) return null;
+  if (!muse || !pulse) {
+    return (
+      <section className="grid h-full place-items-center px-8 text-center">
+        <p className="font-display text-4xl leading-tight">{FILTER_COPY[lang].none}</p>
+      </section>
+    );
+  }
 
   return (
     <section className="relative flex h-full flex-col">
@@ -79,18 +91,8 @@ export function Wheel() {
       </header>
       <div className="relative min-h-0 flex-1">
         <div className="grid h-full grid-cols-2">
-          <Reel
-            items={MUSES}
-            active={museIndex}
-            onStep={(direction) => turn("muse", direction)}
-            onPick={setMuseIndex}
-          />
-          <Reel
-            items={PULSES}
-            active={pulseIndex}
-            onStep={(direction) => turn("pulse", direction)}
-            onPick={setPulseIndex}
-          />
+          <Reel items={muses} active={muses.indexOf(muse)} onStep={(direction) => turn("muse", direction)} onPick={setMuseIndex} />
+          <Reel items={pulses} active={pulses.indexOf(pulse)} onStep={(direction) => turn("pulse", direction)} onPick={setPulseIndex} />
         </div>
         <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px bg-gold" />
       </div>
@@ -128,8 +130,8 @@ export function Wheel() {
                   <button
                     type="button"
                     onClick={() => {
-                      const nextMuse = MUSES.findIndex((profile) => profile.id === item.museId);
-                      const nextPulse = PULSES.findIndex((profile) => profile.id === item.pulseId);
+                      const nextMuse = muses.findIndex((profile) => profile.id === item.museId);
+                      const nextPulse = pulses.findIndex((profile) => profile.id === item.pulseId);
                       if (nextMuse >= 0) setMuseIndex(nextMuse);
                       if (nextPulse >= 0) setPulseIndex(nextPulse);
                     }}
@@ -160,8 +162,8 @@ export function Wheel() {
                 key={item.id}
                 item={item}
                 onOpen={() => {
-                  const nextMuse = MUSES.findIndex((profile) => profile.id === item.museId);
-                  const nextPulse = PULSES.findIndex((profile) => profile.id === item.pulseId);
+                  const nextMuse = muses.findIndex((profile) => profile.id === item.museId);
+                  const nextPulse = pulses.findIndex((profile) => profile.id === item.pulseId);
                   if (nextMuse >= 0) setMuseIndex(nextMuse);
                   if (nextPulse >= 0) setPulseIndex(nextPulse);
                   setResultUrl(item.url);

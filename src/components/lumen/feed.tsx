@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { copy, tx, type Profile } from "@/lib/lumen/content";
+import { FILTER_COPY, narrow } from "@/lib/lumen/filter";
 import { feedFor, heldYou, useLumen } from "@/lib/lumen/store";
 
 export function Feed() {
@@ -10,8 +11,9 @@ export function Feed() {
   const peerLikes = useLumen((state) => state.peerLikes);
   const pass = useLumen((state) => state.pass);
   const like = useLumen((state) => state.like);
+  const filter = useLumen((state) => state.filter);
   const dict = copy[lang];
-  const cards = feedFor({ perspective, passes, interests, peerLikes });
+  const cards = narrow(feedFor({ perspective, passes, interests, peerLikes }), filter);
   const card = cards[0];
 
   useEffect(() => {
@@ -23,11 +25,11 @@ export function Feed() {
       if (event.key === "ArrowRight") likeCurrent();
     }
     function passCurrent() {
-      const current = feedFor(useLumen.getState())[0];
+      const current = narrow(feedFor(useLumen.getState()), useLumen.getState().filter)[0];
       if (current) useLumen.getState().pass(current.id);
     }
     function likeCurrent() {
-      const current = feedFor(useLumen.getState())[0];
+      const current = narrow(feedFor(useLumen.getState()), useLumen.getState().filter)[0];
       if (current) useLumen.getState().like(current.id);
     }
     window.addEventListener("keydown", onKey);
@@ -37,7 +39,7 @@ export function Feed() {
   if (!card) {
     return (
       <div className="flex h-full flex-col justify-end px-6 py-16">
-        <p className="font-display text-4xl leading-tight text-ink">{dict.emptyFeed}</p>
+        <p className="font-display text-4xl leading-tight text-ink">{FILTER_COPY[lang].none}</p>
       </div>
     );
   }

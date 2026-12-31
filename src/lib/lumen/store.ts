@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { actorId, copy, PROFILES, profileById, type Lang, type Role } from "@/lib/lumen/content";
+import { EMPTY_FILTER, type FeedFilter } from "@/lib/lumen/filter";
 
 export type ChatRef =
   | { kind: "interest"; id: string }
@@ -67,6 +68,10 @@ type State = {
   projections: KeptProjection[];
   pairLikes: PairLike[];
   spark: Spark | null;
+  filter: FeedFilter;
+  filtersOpen: boolean;
+  setFilter: (filter: FeedFilter) => void;
+  setFiltersOpen: (open: boolean) => void;
   keepProjection: (pulseId: string, museId: string, url: string | null) => void;
   togglePair: (pulseId: string, museId: string) => void;
   dismissSpark: () => void;
@@ -152,6 +157,7 @@ function blank(): Pick<
   | "projections"
   | "pairLikes"
   | "spark"
+  | "filter"
 > {
   return {
     entered: false,
@@ -170,6 +176,7 @@ function blank(): Pick<
     projections: [],
     pairLikes: [],
     spark: null,
+    filter: EMPTY_FILTER,
   };
 }
 
@@ -182,6 +189,9 @@ export const useLumen = create<State>()(
     (set, get) => ({
       lang: "en",
       ...blank(),
+      filtersOpen: false,
+      setFilter: (filter) => set({ filter, filtersOpen: false }),
+      setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
       setLang: (lang) => set({ lang }),
       enter: (role) => set({ entered: true, perspective: role, screen: "feed", maison: false, chat: null }),
       setPerspective: (role) => {
@@ -467,6 +477,7 @@ export const useLumen = create<State>()(
         trios: state.trios,
         projections: state.projections,
         pairLikes: state.pairLikes,
+        filter: state.filter,
       }),
     },
   ),

@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { copy, type Role } from "@/lib/lumen/content";
 import { signalCount, useLumen } from "@/lib/lumen/store";
 import { Feed } from "@/components/lumen/feed";
+import { FilterSheet } from "@/components/lumen/filters";
 import { ChatRoom, Salon, Signals } from "@/components/lumen/rooms";
 import { Wheel } from "@/components/lumen/wheel";
+import { EMPTY_FILTER, FILTER_COPY, activeFilters } from "@/lib/lumen/filter";
 
 export function LumenApp() {
   const [ready, setReady] = useState(false);
@@ -152,9 +154,15 @@ function Shell() {
   const perspective = useLumen((state) => state.perspective);
   const setPerspective = useLumen((state) => state.setPerspective);
   const spark = useLumen((state) => state.spark);
+  const filtersOpen = useLumen((state) => state.filtersOpen);
+  const setFiltersOpen = useLumen((state) => state.setFiltersOpen);
+  const filter = useLumen((state) => state.filter);
+  const setFilter = useLumen((state) => state.setFilter);
   const interests = useLumen((state) => state.interests);
   const peerLikes = useLumen((state) => state.peerLikes);
   const dict = copy[lang];
+  const filterCopy = FILTER_COPY[lang];
+  const filterCount = activeFilters(filter);
   const dot = signalCount({ perspective, interests, peerLikes });
   const chatting = screen === "chat";
 
@@ -188,6 +196,20 @@ function Shell() {
           </div>
         </header>
       )}
+      {!chatting && (screen === "feed" || screen === "wheel") ? (
+        <div className="flex items-center justify-between border-b border-line px-5 py-1">
+          <button type="button" onClick={() => setFiltersOpen(true)} className="min-h-10 text-xs tracking-widest text-ink uppercase">
+            {filterCount > 0
+              ? `${filterCount} ${filterCount > 1 ? filterCopy.activePlural : filterCopy.active}`
+              : filterCopy.title}
+          </button>
+          {filterCount > 0 ? (
+            <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="min-h-10 text-xs tracking-widest text-gold uppercase underline decoration-gold/60 underline-offset-4">
+              {filterCopy.reset}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {notice && !chatting ? (
         <p className="pointer-events-none absolute top-16 right-0 left-0 z-10 px-6 text-center text-xs tracking-widest text-gold uppercase">
           {notice}
@@ -226,6 +248,7 @@ function Shell() {
         </nav>
       )}
       {maisonOpen ? <Maison /> : null}
+      {filtersOpen ? <FilterSheet /> : null}
       {spark ? <Spark /> : null}
     </div>
   );
