@@ -32,11 +32,9 @@ Pulse and Muse are visible to each other and to Lumen. Lumen browses invisibly.
 
 ### 1. Threshold
 
-Full viewport. Wordmark, one line, then three rows: Lumen, Pulse, Muse. No icons, no illustrations of people.
+Full viewport. Wordmark, then one line that names the gap: capital, a room, and a concept do not meet. Three doors follow, each with a hook written for that person — Lumen stays unseen and still decides, Pulse offers a room that already exists, Muse says the concept once. Opening a door shows the bargain in one paragraph. Lumen’s door also states the rule before entry: the other two roles can never look them up, and a hold arrives as the anonymous sentence.
 
-Selecting Lumen reveals the rule in plain language before entry: the other two roles can never look them up, and a hold arrives as the anonymous sentence above.
-
-Language sits at the top (EN / FR). Entry is a single gold action. There is no account wall in the MVP prototype; the chosen role is the regard you inhabit.
+The gold action is never a dead control. Before a door is chosen it asks who you are. After that it is the role’s own invitation: enter unseen, offer the room, offer the concept. Language sits at the top (EN / FR). There is no account wall in the MVP prototype; the chosen role is the regard you inhabit.
 
 ### 2. Discover
 

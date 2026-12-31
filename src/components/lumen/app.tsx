@@ -10,11 +10,11 @@ export function LumenApp() {
 
   useEffect(() => {
     const persist = useLumen.persist;
-    const unsub = persist.onFinishHydration(() => {
-      useLumen.setState({ notice: null, maison: false, dossierId: null });
+    if (persist.hasHydrated()) {
       setReady(true);
-    });
-    if (persist.hasHydrated()) setReady(true);
+      return;
+    }
+    const unsub = persist.onFinishHydration(() => setReady(true));
     void persist.rehydrate();
     return unsub;
   }, []);
@@ -41,6 +41,21 @@ function House() {
         <div className="max-w-xs">
           <p className="font-display text-5xl">Lumen</p>
           <p className="mt-4 font-display text-2xl leading-snug text-stone italic">{dict.tagline}</p>
+          <p className="mt-4 text-sm leading-relaxed text-ink">{dict.pitch}</p>
+          <ul className="mt-8 space-y-3">
+            {(
+              [
+                ["Lumen", dict.lumenHook],
+                ["Pulse", dict.pulseHook],
+                ["Muse", dict.museHook],
+              ] as const
+            ).map(([name, hook]) => (
+              <li key={name}>
+                <span className="text-xs tracking-widest text-gold uppercase">{name}</span>
+                <span className="mt-1 block font-display text-xl leading-snug text-ink italic">{hook}</span>
+              </li>
+            ))}
+          </ul>
           <h2 className="mt-10 text-xs tracking-widest text-gold uppercase">{dict.rulesTitle}</h2>
           <ol className="mt-4 space-y-4">
             {dict.rules.map((rule) => (
@@ -51,7 +66,7 @@ function House() {
           </ol>
         </div>
       </aside>
-      <div className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden bg-night lg:mx-0 lg:shrink-0">
+      <div className="mx-auto flex h-dvh w-full max-w-md min-h-0 flex-col overflow-hidden bg-night pb-16 lg:mx-0 lg:shrink-0">
         {entered ? <Shell /> : <Threshold />}
       </div>
       <div className="hidden flex-1 lg:block" />
@@ -64,50 +79,62 @@ function Threshold() {
   const enter = useLumen((state) => state.enter);
   const dict = copy[lang];
   const [role, setRole] = useState<Role | null>(null);
-  const roles: { id: Role; body: string }[] = [
-    { id: "lumen", body: dict.lumenBody },
-    { id: "pulse", body: dict.pulseBody },
-    { id: "muse", body: dict.museBody },
+  const [nudge, setNudge] = useState(false);
+  const roles: { id: Role; hook: string; body: string }[] = [
+    { id: "lumen", hook: dict.lumenHook, body: dict.lumenBody },
+    { id: "pulse", hook: dict.pulseHook, body: dict.pulseBody },
+    { id: "muse", hook: dict.museHook, body: dict.museBody },
   ];
+  const action =
+    role === "lumen" ? dict.enterLumen : role === "pulse" ? dict.enterPulse : role === "muse" ? dict.enterMuse : dict.choose;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex items-center justify-between px-6 py-5">
         <p className="text-xs tracking-widest text-gold uppercase">Lumen</p>
         <LangSwitch />
       </header>
-      <div className="flex-1 overflow-y-auto px-6 pb-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
         <h1 className="font-display text-6xl leading-none">Lumen</h1>
-        <p className="mt-4 max-w-xs font-display text-2xl leading-snug text-stone italic">{dict.tagline}</p>
-        <div className="mt-10 border-t border-line">
+        <p className="mt-4 max-w-xs font-display text-2xl leading-snug text-ink italic">{dict.pitch}</p>
+        <div className="mt-8 border-t border-line">
           {roles.map((item) => {
             const active = role === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setRole(item.id)}
-                className={`block w-full border-b border-line py-5 text-left ${active ? "border-l border-l-gold pl-4" : "pl-0"}`}
+                onClick={() => {
+                  setRole(item.id);
+                  setNudge(false);
+                }}
+                className={`block w-full border-b border-line py-4 text-left ${active ? "border-l border-l-gold bg-panel pr-2 pl-4" : "pl-0"}`}
               >
-                <span className={`text-xs tracking-widest uppercase ${active ? "text-gold" : "text-stone"}`}>
+                <span className={`text-xs tracking-widest uppercase ${active || (nudge && !role) ? "text-gold" : "text-stone"}`}>
                   {item.id}
                 </span>
-                <span className="mt-2 block text-sm leading-relaxed text-pretty text-ink">{item.body}</span>
+                <span className="mt-1 block font-display text-2xl leading-snug text-ink italic">{item.hook}</span>
+                {active ? <span className="mt-2 block text-sm leading-relaxed text-pretty text-stone">{item.body}</span> : null}
               </button>
             );
           })}
         </div>
-        {role === "lumen" ? <p className="mt-6 text-sm leading-relaxed text-pretty text-stone">{dict.lumenWarn}</p> : null}
+        {role === "lumen" ? <p className="mt-5 text-sm leading-relaxed text-pretty text-stone">{dict.lumenWarn}</p> : null}
       </div>
-      <footer className="px-6 py-5">
-        <p className="mb-4 text-xs tracking-widest text-stone uppercase">{dict.thresholdNote}</p>
+      <footer className="shrink-0 px-6 py-4">
+        <p className="mb-3 text-xs tracking-widest text-stone uppercase">{dict.thresholdNote}</p>
         <button
           type="button"
-          disabled={!role}
-          onClick={() => role && enter(role)}
-          className="min-h-12 w-full bg-gold text-xs tracking-widest text-night uppercase disabled:bg-panel disabled:text-stone"
+          onClick={() => {
+            if (!role) {
+              setNudge(true);
+              return;
+            }
+            enter(role);
+          }}
+          className={`min-h-12 w-full px-3 py-3 text-xs leading-relaxed tracking-[0.16em] uppercase ${role ? "bg-gold text-night" : "bg-panel text-ink"}`}
         >
-          {dict.enter}
+          {action}
         </button>
       </footer>
     </div>
@@ -136,7 +163,7 @@ function Shell() {
   }, [notice, clearNotice]);
 
   return (
-    <div className="relative flex h-full flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       {chatting ? null : (
         <header className="flex items-center justify-between px-5 py-4">
           <div>

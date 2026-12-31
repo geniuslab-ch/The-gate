@@ -383,6 +383,16 @@ export const useLumen = create<State>()(
           : localStorage,
       ),
       skipHydration: true,
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<State>;
+        const next = { ...current, ...saved };
+        if (current.entered && saved.entered === false) {
+          next.entered = true;
+          next.perspective = current.perspective;
+          next.screen = current.screen;
+        }
+        return next;
+      },
       partialize: (state) => ({
         lang: state.lang,
         entered: state.entered,

@@ -42,6 +42,7 @@ export function Feed() {
     );
   }
 
+  const cue = perspective === "lumen" ? dict.cueLumen : perspective === "pulse" ? dict.cuePulse : dict.cueMuse;
   const liked = heldYou({ perspective, peerLikes }, card.id);
 
   return (
@@ -49,6 +50,7 @@ export function Feed() {
       key={card.id}
       profile={card}
       liked={liked}
+      cue={cue}
       onPass={() => pass(card.id)}
       onLike={() => like(card.id)}
     />
@@ -58,11 +60,13 @@ export function Feed() {
 function Card({
   profile,
   liked,
+  cue,
   onPass,
   onLike,
 }: {
   profile: Profile;
   liked: boolean;
+  cue: string;
   onPass: () => void;
   onLike: () => void;
 }) {
@@ -131,8 +135,11 @@ function Card({
       <div className="lumen-grain absolute inset-0" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-transparent to-night/80" />
       <div className="relative flex h-full flex-col justify-between p-5">
-        <div className="flex items-center justify-between text-xs tracking-widest text-ink uppercase">
-          <span>{profile.role}</span>
+        <div className="flex items-start justify-between gap-4 text-xs tracking-widest text-ink uppercase">
+          <span>
+            {profile.role}
+            <span className="mt-2 block max-w-44 text-xs leading-relaxed tracking-normal text-stone normal-case">{cue}</span>
+          </span>
           <span className="text-stone">{tx(lang, profile.city)}</span>
         </div>
         <div className="max-h-80 overflow-y-auto">

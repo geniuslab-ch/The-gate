@@ -32,12 +32,23 @@ export function tx(lang: Lang, value: L10n) {
 
 type Dict = {
   tagline: string;
+  pitch: string;
   enter: string;
+  choose: string;
+  enterLumen: string;
+  enterPulse: string;
+  enterMuse: string;
   thresholdNote: string;
+  lumenHook: string;
+  pulseHook: string;
+  museHook: string;
   lumenBody: string;
   pulseBody: string;
   museBody: string;
   lumenWarn: string;
+  cueLumen: string;
+  cuePulse: string;
+  cueMuse: string;
   discover: string;
   signals: string;
   salon: string;
@@ -115,16 +126,27 @@ type Dict = {
 export const copy: Record<Lang, Dict> = {
   en: {
     tagline: "Capital, the room, and the concept. Quietly.",
+    pitch: "Three people who never meet. Until a room is worth making.",
     enter: "Enter",
-    thresholdNote: "A narrow house. No volume, no score.",
+    choose: "Choose who you are",
+    enterLumen: "Enter unseen",
+    enterPulse: "Offer the room",
+    enterMuse: "Offer the concept",
+    thresholdNote: "No crowd. No score. A narrow house.",
+    lumenHook: "Stay unseen. Still decide.",
+    pulseHook: "Your room is already real.",
+    museHook: "Say the concept once.",
     lumenBody:
-      "You decide. No one sees your name, your face, or a profile. You reveal yourself only if you choose.",
+      "Capital with no face. Hold a room, a concept, or both. They receive one sentence only: a Lumen is interested.",
     pulseBody:
-      "You run a room. A short film of the place, and whether you would transform it or begin again.",
+      "Show the bar as it is. A concept can come to it, and so can the money, with no deck in between.",
     museBody:
-      "You carry a concept, in your own words. The written brief opens only after an agreement.",
+      "On film, in your words. The right room can carry it. You will know who answered. Not who is only watching.",
     lumenWarn:
       "Pulse and Muse can never look you up. If you hold someone, they receive only this: “A Lumen is interested.” Nothing else.",
+    cueLumen: "Hold what you would back. Nothing about you is sent.",
+    cuePulse: "Hold the concept that belongs in your room.",
+    cueMuse: "Hold the room that could carry this.",
     discover: "Discover",
     signals: "Signals",
     salon: "Salon",
@@ -211,16 +233,27 @@ export const copy: Record<Lang, Dict> = {
   },
   fr: {
     tagline: "Le capital, la salle, et le concept. Sans bruit.",
+    pitch: "Trois personnes qui ne se croisent pas. Jusqu’à ce qu’une salle vaille d’être faite.",
     enter: "Entrer",
-    thresholdNote: "Une maison étroite. Ni volume, ni score.",
+    choose: "Choisissez qui vous êtes",
+    enterLumen: "Entrer sans être vu",
+    enterPulse: "Proposer la salle",
+    enterMuse: "Proposer le concept",
+    thresholdNote: "Pas de foule. Pas de score. Une maison étroite.",
+    lumenHook: "Rester invisible. Décider quand même.",
+    pulseHook: "Votre salle existe déjà.",
+    museHook: "Dites le concept une fois.",
     lumenBody:
-      "Vous décidez. Personne ne voit votre nom, votre visage, ni une fiche. Vous ne vous révélez que si vous le choisissez.",
+      "Du capital sans visage. Retenez une salle, un concept, ou les deux. Ils ne reçoivent qu’une phrase : un Lumen est intéressé.",
     pulseBody:
-      "Vous tenez une salle. Un film court du lieu, et si vous le transformez ou si vous recommencez.",
+      "Montrez le bar tel qu’il est. Un concept peut venir. L’argent aussi, sans dossier entre les deux.",
     museBody:
-      "Vous portez un concept, avec vos mots. Le dossier écrit ne s’ouvre qu’après un accord.",
+      "En film, avec vos mots. La bonne salle peut le porter. Vous saurez qui a répondu. Pas qui se contente de regarder.",
     lumenWarn:
       "Pulse et Muse ne peuvent pas vous chercher. Si vous retenez quelqu’un, il ne reçoit que ceci : « Un Lumen est intéressé. » Rien d’autre.",
+    cueLumen: "Retenez ce que vous soutiendriez. Rien de vous n’est envoyé.",
+    cuePulse: "Retenez le concept qui appartient à votre salle.",
+    cueMuse: "Retenez la salle qui pourrait porter ceci.",
     discover: "Découvrir",
     signals: "Signaux",
     salon: "Salon",
