@@ -158,6 +158,8 @@ function Shell() {
   const setFiltersOpen = useLumen((state) => state.setFiltersOpen);
   const filter = useLumen((state) => state.filter);
   const setFilter = useLumen((state) => state.setFilter);
+  const browse = useLumen((state) => state.browse);
+  const setBrowse = useLumen((state) => state.setBrowse);
   const interests = useLumen((state) => state.interests);
   const peerLikes = useLumen((state) => state.peerLikes);
   const dict = copy[lang];
@@ -208,6 +210,21 @@ function Shell() {
               {filterCopy.reset}
             </button>
           ) : null}
+        </div>
+      ) : null}
+      {!chatting && screen === "feed" ? (
+        <div className="grid grid-cols-2 border-b border-line">
+          {(["film", "lists"] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setBrowse(mode)}
+              className={`relative min-h-10 text-xs tracking-widest uppercase ${browse === mode ? "text-gold" : "text-stone"}`}
+            >
+              {browse === mode ? <span className="absolute right-8 bottom-0 left-8 h-px bg-gold" /> : null}
+              {mode === "film" ? dict.film : dict.lists}
+            </button>
+          ))}
         </div>
       ) : null}
       {notice && !chatting ? (

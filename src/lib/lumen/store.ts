@@ -70,8 +70,10 @@ type State = {
   spark: Spark | null;
   filter: FeedFilter;
   filtersOpen: boolean;
+  browse: "film" | "lists";
   setFilter: (filter: FeedFilter) => void;
   setFiltersOpen: (open: boolean) => void;
+  setBrowse: (browse: "film" | "lists") => void;
   keepProjection: (pulseId: string, museId: string, url: string | null) => void;
   togglePair: (pulseId: string, museId: string) => void;
   dismissSpark: () => void;
@@ -190,8 +192,10 @@ export const useLumen = create<State>()(
       lang: "en",
       ...blank(),
       filtersOpen: false,
+      browse: "film",
       setFilter: (filter) => set({ filter, filtersOpen: false }),
       setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
+      setBrowse: (browse) => set({ browse }),
       setLang: (lang) => set({ lang }),
       enter: (role) => set({ entered: true, perspective: role, screen: "feed", maison: false, chat: null }),
       setPerspective: (role) => {

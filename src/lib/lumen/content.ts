@@ -50,6 +50,11 @@ type Dict = {
   cuePulse: string;
   cueMuse: string;
   discover: string;
+  film: string;
+  lists: string;
+  places: string;
+  creators: string;
+  details: string;
   signals: string;
   salon: string;
   pass: string;
@@ -162,6 +167,11 @@ export const copy: Record<Lang, Dict> = {
     cuePulse: "Hold the concept that belongs in your room.",
     cueMuse: "Hold the room that could carry this.",
     discover: "Discover",
+    film: "Film",
+    lists: "Lists",
+    places: "Places",
+    creators: "Creators",
+    details: "Details",
     signals: "Signals",
     salon: "Salon",
     pass: "Pass",
@@ -284,6 +294,11 @@ export const copy: Record<Lang, Dict> = {
     cuePulse: "Retenez le concept qui appartient à votre salle.",
     cueMuse: "Retenez la salle qui pourrait porter ceci.",
     discover: "Découvrir",
+    film: "Film",
+    lists: "Listes",
+    places: "Lieux",
+    creators: "Créateurs",
+    details: "Détails",
     signals: "Signaux",
     salon: "Salon",
     pass: "Passer",

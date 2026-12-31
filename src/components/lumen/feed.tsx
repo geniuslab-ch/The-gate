@@ -12,13 +12,14 @@ export function Feed() {
   const pass = useLumen((state) => state.pass);
   const like = useLumen((state) => state.like);
   const filter = useLumen((state) => state.filter);
+  const browse = useLumen((state) => state.browse);
   const dict = copy[lang];
   const cards = narrow(feedFor({ perspective, passes, interests, peerLikes }), filter);
   const card = cards[0];
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (useLumen.getState().maison) return;
+      if (useLumen.getState().maison || useLumen.getState().browse === "lists" || useLumen.getState().filtersOpen) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea")) return;
       if (event.key === "ArrowLeft") passCurrent();
@@ -35,6 +36,10 @@ export function Feed() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  if (browse === "lists") {
+    return <Lists cards={cards} />;
+  }
 
   if (!card) {
     return (
@@ -184,5 +189,158 @@ function Card({
         <p className="absolute top-8 right-5 text-xs tracking-widest text-stone uppercase">{dict.pass}</p>
       ) : null}
     </article>
+  );
+}
+
+function Lists({ cards }: { cards: Profile[] }) {
+  const lang = useLumen((state) => state.lang);
+  const dict = copy[lang];
+  const pass = useLumen((state) => state.pass);
+  const like = useLumen((state) => state.like);
+  const peerLikes = useLumen((state) => state.peerLikes);
+  const perspective = useLumen((state) => state.perspective);
+  const [detail, setDetail] = useState<Profile | null>(null);
+  const places = cards.filter((profile) => profile.role === "pulse");
+  const creators = cards.filter((profile) => profile.role === "muse");
+
+  return (
+    <section className="relative h-full overflow-y-auto px-5 py-4">
+      {places.length === 0 && creators.length === 0 ? (
+        <p className="mt-16 font-display text-4xl leading-tight">{FILTER_COPY[lang].none}</p>
+      ) : null}
+      <Roll title={dict.places} items={places} lang={lang} dict={dict} peerLikes={peerLikes} perspective={perspective} onPass={pass} onLike={like} onOpen={setDetail} />
+      <Roll title={dict.creators} items={creators} lang={lang} dict={dict} peerLikes={peerLikes} perspective={perspective} onPass={pass} onLike={like} onOpen={setDetail} />
+      {detail ? <Detail profile={detail} onClose={() => setDetail(null)} onPass={() => { pass(detail.id); setDetail(null); }} onLike={() => { like(detail.id); setDetail(null); }} /> : null}
+    </section>
+  );
+}
+
+function Roll({
+  title,
+  items,
+  lang,
+  dict,
+  peerLikes,
+  perspective,
+  onPass,
+  onLike,
+  onOpen,
+}: {
+  title: string;
+  items: Profile[];
+  lang: "en" | "fr";
+  dict: (typeof copy)["en"];
+  peerLikes: { from: string; to: string }[];
+  perspective: "lumen" | "pulse" | "muse";
+  onPass: (id: string) => void;
+  onLike: (id: string) => void;
+  onOpen: (profile: Profile) => void;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div className="mb-8">
+      <p className="text-xs tracking-widest text-gold uppercase">
+        {title}
+        <span className="ml-2 text-stone">{items.length}</span>
+      </p>
+      <ul>
+        {items.map((profile) => {
+          const titleText = profile.role === "muse" ? profile.name : tx(lang, profile.place);
+          const liked = heldYou({ perspective, peerLikes }, profile.id);
+          return (
+            <li key={profile.id} className="border-b border-line py-4">
+              <div className="flex gap-3">
+                <img src={profile.image} alt="" className="h-20 w-14 shrink-0 object-cover" />
+                <div className="min-w-0">
+                  <p className="font-display text-2xl leading-none">{titleText}</p>
+                  <p className="mt-2 text-xs tracking-widest text-stone uppercase">{tx(lang, profile.city)}</p>
+                  <p className="mt-2 line-clamp-2 text-sm leading-snug text-ink">{tx(lang, profile.intent)}</p>
+                  {liked ? <p className="mt-2 text-xs tracking-widest text-gold uppercase">{dict.heldYou}</p> : null}
+                </div>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => onPass(profile.id)}
+                  aria-label={dict.pass}
+                  className="min-h-11 border border-line text-lg leading-none text-stone"
+                >
+                  ×
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onLike(profile.id)}
+                  className="min-h-11 border border-gold text-xs tracking-widest text-gold uppercase"
+                >
+                  {dict.hold}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpen(profile)}
+                  className="min-h-11 border border-line text-xs tracking-widest text-ink uppercase"
+                >
+                  {dict.details}
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function Detail({
+  profile,
+  onClose,
+  onPass,
+  onLike,
+}: {
+  profile: Profile;
+  onClose: () => void;
+  onPass: () => void;
+  onLike: () => void;
+}) {
+  const lang = useLumen((state) => state.lang);
+  const dict = copy[lang];
+  return (
+    <div className="absolute inset-0 z-20 flex flex-col bg-night">
+      <header className="flex items-center justify-between px-5 py-4">
+        <p className="text-xs tracking-widest text-gold uppercase">{dict.details}</p>
+        <button type="button" onClick={onClose} className="min-h-11 text-xs tracking-widest text-stone uppercase">
+          {dict.close}
+        </button>
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <img src={profile.image} alt="" className="h-52 w-full object-cover" />
+        <div className="px-6 py-6">
+          <p className="text-xs tracking-widest text-gold uppercase">
+            {profile.role} · {tx(lang, profile.city)}
+          </p>
+          <h2 className="mt-3 font-display text-4xl leading-tight">{tx(lang, profile.docTitle)}</h2>
+          <p className="mt-2 text-sm text-stone">{profile.role === "muse" ? profile.name : tx(lang, profile.place)}</p>
+          {profile.docBody[lang].map((paragraph) => (
+            <p key={paragraph} className="mt-5 text-sm leading-relaxed text-pretty">
+              {paragraph}
+            </p>
+          ))}
+          <ul className="mt-8 space-y-3 border-t border-line pt-6">
+            {profile.docNotes[lang].map((note) => (
+              <li key={note} className="text-sm text-stone">
+                {note}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 border-t border-line px-5 py-4">
+        <button type="button" onClick={onPass} aria-label={dict.pass} className="min-h-12 border border-line text-lg text-stone">
+          ×
+        </button>
+        <button type="button" onClick={onLike} className="min-h-12 border border-gold text-xs tracking-widest text-gold uppercase">
+          {dict.hold}
+        </button>
+      </div>
+    </div>
   );
 }
