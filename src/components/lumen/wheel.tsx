@@ -9,7 +9,10 @@ const PULSES = PROFILES.filter((profile) => profile.role === "pulse");
 export function Wheel() {
   const lang = useLumen((state) => state.lang);
   const dict = copy[lang];
-  const like = useLumen((state) => state.like);
+  const likePair = useLumen((state) => state.togglePair);
+  const openTrio = useLumen((state) => state.openTrio);
+  const pairLikes = useLumen((state) => state.pairLikes);
+  const interests = useLumen((state) => state.interests);
   const keep = useLumen((state) => state.keepProjection);
   const kept = useLumen((state) => state.projections);
   const [museIndex, setMuseIndex] = useState(0);
@@ -47,11 +50,18 @@ export function Wheel() {
 
   function holdBoth() {
     if (!muse || !pulse) return;
-    like(pulse.id);
-    like(muse.id);
+    if (!pairLikes.some((item) => item.pulseId === pulse.id && item.museId === muse.id)) likePair(pulse.id, muse.id);
     useLumen.setState({ notice: dict.heldBoth });
     setPhase("idle");
   }
+
+  const paired = Boolean(muse && pulse && pairLikes.some((item) => item.pulseId === pulse.id && item.museId === muse.id));
+  const groupReady = Boolean(
+    muse &&
+      pulse &&
+      interests.some((item) => item.to === pulse.id && item.status === "accepted") &&
+      interests.some((item) => item.to === muse.id && item.status === "accepted"),
+  );
 
   function turn(which: "muse" | "pulse", direction: number) {
     const count = which === "muse" ? MUSES.length : PULSES.length;
@@ -86,14 +96,63 @@ export function Wheel() {
       </div>
       <div className="px-5 pt-3 pb-4">
         <p className="text-center font-display text-lg leading-snug text-stone italic">{dict.projectHint}</p>
-        <button
-          type="button"
-          onClick={project}
-          disabled={phase === "working"}
-          className="mt-3 min-h-12 w-full bg-gold text-xs tracking-widest text-night uppercase disabled:bg-panel disabled:text-stone"
-        >
-          {dict.project}
-        </button>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => muse && pulse && likePair(pulse.id, muse.id)}
+            className={`min-h-12 text-xs tracking-widest uppercase ${paired ? "border border-gold text-gold" : "border border-line text-ink"}`}
+          >
+            {paired ? dict.likedPair : dict.likePair}
+          </button>
+          <button
+            type="button"
+            onClick={project}
+            disabled={phase === "working"}
+            className="min-h-12 bg-gold text-xs tracking-widest text-night uppercase disabled:bg-panel disabled:text-stone"
+          >
+            {dict.fusion}
+          </button>
+        </div>
+        <p className="mt-2 text-center text-xs leading-relaxed text-stone">{dict.pairHint}</p>
+        {pairLikes.length > 0 ? (
+          <ul className="mt-3 max-h-28 overflow-y-auto border-t border-line">
+            {pairLikes.map((item) => {
+              const museProfile = PROFILES.find((profile) => profile.id === item.museId);
+              const pulseProfile = PROFILES.find((profile) => profile.id === item.pulseId);
+              if (!museProfile || !pulseProfile) return null;
+              const ready =
+                interests.some((interest) => interest.to === item.pulseId && interest.status === "accepted") &&
+                interests.some((interest) => interest.to === item.museId && interest.status === "accepted");
+              return (
+                <li key={`${item.pulseId}-${item.museId}`} className="flex items-center gap-3 border-b border-line py-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextMuse = MUSES.findIndex((profile) => profile.id === item.museId);
+                      const nextPulse = PULSES.findIndex((profile) => profile.id === item.pulseId);
+                      if (nextMuse >= 0) setMuseIndex(nextMuse);
+                      if (nextPulse >= 0) setPulseIndex(nextPulse);
+                    }}
+                    className="min-w-0 flex-1 text-left font-display text-lg leading-tight"
+                  >
+                    {museProfile.name}
+                    <span className="text-stone"> / </span>
+                    {tx(lang, pulseProfile.place)}
+                  </button>
+                  {ready ? (
+                    <button type="button" onClick={() => openTrio(item.pulseId, item.museId)} className="text-xs tracking-widest text-gold uppercase">
+                      {dict.createGroup}
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => likePair(item.pulseId, item.museId)} className="text-xs tracking-widest text-stone uppercase">
+                      {dict.unlikePair}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
         {kept.length > 0 ? (
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
             {kept.map((item) => (
@@ -139,6 +198,18 @@ export function Wheel() {
                   <p className="mt-2 text-sm text-stone">{dict.projectPrivate}</p>
                 </div>
               </div>
+              {groupReady ? (
+                <div className="px-5 py-3">
+                  <p className="mb-2 text-xs leading-relaxed text-stone">{dict.groupReady}</p>
+                  <button
+                    type="button"
+                    onClick={() => openTrio(pulse.id, muse.id)}
+                    className="min-h-12 w-full bg-gold text-xs tracking-widest text-night uppercase"
+                  >
+                    {dict.createGroup}
+                  </button>
+                </div>
+              ) : null}
               <div className="grid grid-cols-3 border-t border-line">
                 <button type="button" onClick={() => setPhase("idle")} className="min-h-14 text-xs tracking-widest text-stone uppercase">
                   {dict.close}

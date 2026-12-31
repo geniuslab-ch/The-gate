@@ -150,6 +150,8 @@ function Shell() {
   const clearNotice = useLumen((state) => state.clearNotice);
   const lang = useLumen((state) => state.lang);
   const perspective = useLumen((state) => state.perspective);
+  const setPerspective = useLumen((state) => state.setPerspective);
+  const spark = useLumen((state) => state.spark);
   const interests = useLumen((state) => state.interests);
   const peerLikes = useLumen((state) => state.peerLikes);
   const dict = copy[lang];
@@ -170,9 +172,20 @@ function Shell() {
             <p className="font-display text-2xl leading-none">Lumen</p>
             <p className="mt-1 text-xs tracking-widest text-stone uppercase">{perspective}</p>
           </div>
-          <button type="button" onClick={() => maison(true)} className="min-h-11 text-xs tracking-widest text-gold uppercase">
-            {dict.maison}
-          </button>
+          <div className="flex items-center gap-4">
+            {perspective !== "muse" ? (
+              <button
+                type="button"
+                onClick={() => setPerspective(perspective === "lumen" ? "pulse" : "lumen")}
+                className="min-h-11 max-w-24 text-right text-[10px] leading-tight tracking-[0.12em] text-stone uppercase"
+              >
+                {perspective === "lumen" ? dict.becomePulse : dict.becomeLumen}
+              </button>
+            ) : null}
+            <button type="button" onClick={() => maison(true)} className="min-h-11 text-xs tracking-widest text-gold uppercase">
+              {dict.maison}
+            </button>
+          </div>
         </header>
       )}
       {notice && !chatting ? (
@@ -188,7 +201,7 @@ function Shell() {
         {screen === "chat" ? <ChatRoom /> : null}
       </main>
       {chatting ? null : (
-        <nav className={`grid border-t border-line ${perspective === "lumen" ? "grid-cols-4" : "grid-cols-3"}`}>
+        <nav className={`grid shrink-0 border-t border-line bg-night ${perspective === "lumen" ? "grid-cols-4" : "grid-cols-3"}`}>
           {(
             [
               ["feed", dict.discover],
@@ -201,9 +214,10 @@ function Shell() {
               key={id}
               type="button"
               onClick={() => setScreen(id)}
-              className={`min-h-14 text-xs tracking-widest uppercase ${screen === id ? "text-gold" : "text-stone"}`}
+              className={`relative min-h-14 px-1 text-[10px] tracking-[0.14em] uppercase ${screen === id ? "text-gold" : "text-stone"}`}
             >
-              <span className="inline-flex items-center gap-2">
+              {screen === id ? <span className="absolute top-0 right-3 left-3 h-px bg-gold" /> : null}
+              <span className="inline-flex items-center gap-1.5">
                 {label}
                 {id === "signals" && dot > 0 ? <span className="h-1.5 w-1.5 rounded-full bg-gold" /> : null}
               </span>
@@ -212,6 +226,7 @@ function Shell() {
         </nav>
       )}
       {maisonOpen ? <Maison /> : null}
+      {spark ? <Spark /> : null}
     </div>
   );
 }
@@ -225,7 +240,7 @@ function Maison() {
   const close = useLumen((state) => state.setMaison);
   const reset = useLumen((state) => state.reset);
   const dict = copy[lang];
-  const roles: Role[] = ["lumen", "pulse", "muse"];
+  const regard = perspective === "muse" ? [] : (["lumen", "pulse"] as const);
 
   return (
     <div className="absolute inset-0 z-20 flex flex-col bg-night">
@@ -240,20 +255,26 @@ function Maison() {
           <p className="text-xs tracking-widest text-stone uppercase">{dict.language}</p>
           <LangSwitch />
         </div>
-        <h2 className="mt-8 font-display text-3xl">{dict.enterAs}</h2>
-        <div className="mt-4 flex gap-6">
-          {roles.map((role) => (
-            <button
-              key={role}
-              type="button"
-              onClick={() => setPerspective(role)}
-              className={`min-h-11 text-xs tracking-widest uppercase ${perspective === role ? "text-gold" : "text-stone"}`}
-            >
-              {role}
-            </button>
-          ))}
-        </div>
-        <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone">{dict.regardHint}</p>
+        {perspective === "muse" ? (
+          <p className="mt-8 max-w-xs font-display text-3xl leading-snug italic">{dict.museFixed}</p>
+        ) : (
+          <>
+            <h2 className="mt-8 font-display text-3xl">{dict.enterAs}</h2>
+            <div className="mt-4 flex gap-6">
+              {regard.map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => setPerspective(role)}
+                  className={`min-h-11 text-xs tracking-widest uppercase ${perspective === role ? "text-gold" : "text-stone"}`}
+                >
+                  {role}
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone">{dict.switchHint}</p>
+          </>
+        )}
         {perspective === "lumen" ? (
           <label className="mt-10 block">
             <span className="text-xs tracking-widest text-stone uppercase">{dict.privateName}</span>
@@ -283,6 +304,37 @@ function Maison() {
   );
 }
 
+function Spark() {
+  const lang = useLumen((state) => state.lang);
+  const spark = useLumen((state) => state.spark);
+  const dismiss = useLumen((state) => state.dismissSpark);
+  const dict = copy[lang];
+  if (!spark) return null;
+  return (
+    <div className="absolute inset-0 z-40 flex flex-col bg-night px-8">
+      <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <Matchstick />
+        <p className="mt-8 text-xs tracking-widest text-gold uppercase">{dict.matchKicker}</p>
+        <h2 className="mt-3 font-display text-6xl leading-none italic">{dict.matchDone}</h2>
+        <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone">{spark.line}</p>
+      </div>
+      <button type="button" onClick={dismiss} className="mb-6 min-h-12 w-full bg-gold text-xs tracking-widest text-night uppercase">
+        {spark.group ? dict.createGroup : dict.enterRoom}
+      </button>
+    </div>
+  );
+}
+
+function Matchstick() {
+  return (
+    <div className="relative h-28 w-24" aria-hidden>
+      <span className="absolute top-8 left-1/2 h-16 w-px origin-bottom -translate-x-3 -rotate-[32deg] bg-gold" />
+      <span className="absolute top-8 left-1/2 h-16 w-px origin-bottom translate-x-3 rotate-[32deg] bg-gold" />
+      <span className="absolute top-5 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-gold" />
+      <span className="absolute top-2 left-1/2 h-4 w-px -translate-x-1/2 bg-ink" />
+    </div>
+  );
+}
 function LangSwitch() {
   const lang = useLumen((state) => state.lang);
   const setLang = useLumen((state) => state.setLang);

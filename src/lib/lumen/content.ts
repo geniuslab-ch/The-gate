@@ -121,6 +121,20 @@ type Dict = {
   holdBoth: string;
   heldBoth: string;
   projectHint: string;
+  fusion: string;
+  likePair: string;
+  likedPair: string;
+  unlikePair: string;
+  pairHint: string;
+  becomeLumen: string;
+  becomePulse: string;
+  museFixed: string;
+  switchHint: string;
+  matchKicker: string;
+  matchDone: string;
+  createGroup: string;
+  groupLine: string;
+  groupReady: string;
 };
 
 export const copy: Record<Lang, Dict> = {
@@ -166,6 +180,7 @@ export const copy: Record<Lang, Dict> = {
       "Only Lumen can reveal. No one can ask, and no one can force it.",
       "When Lumen has an agreement with both a room and a concept, a three-way room can open. Lumen stays unnamed inside it unless they choose otherwise.",
       "The wheel belongs to Lumen alone. A projection is private. It is not sent, and it is not a match.",
+      "Pulse may become Lumen, and Lumen may become the room. A Muse cannot change regard.",
     ],
     regardHint:
       "Each regard is a way into the same house. What you hold as Lumen reaches the other person unnamed.",
@@ -230,6 +245,20 @@ export const copy: Record<Lang, Dict> = {
     holdBoth: "Hold both",
     heldBoth: "Both held. Nothing about you was shown.",
     projectHint: "Turn each side. Align a room with a concept.",
+    fusion: "Fusion",
+    likePair: "Like this pair",
+    likedPair: "Liked",
+    unlikePair: "Remove",
+    pairHint: "Like an idea to a room. The fusion stays with you.",
+    becomeLumen: "Become Lumen",
+    becomePulse: "Become the room",
+    museFixed: "A creative stays a creative.",
+    switchHint: "The room and the capital may change regard. The concept cannot.",
+    matchKicker: "Matching",
+    matchDone: "Accomplished.",
+    createGroup: "Create the group",
+    groupLine: "The three share one room. Lumen is not named.",
+    groupReady: "Both have answered. The group can open.",
   },
   fr: {
     tagline: "Le capital, la salle, et le concept. Sans bruit.",
@@ -273,6 +302,7 @@ export const copy: Record<Lang, Dict> = {
       "Seul Lumen peut se révéler. Personne ne peut le demander, ni le forcer.",
       "Quand Lumen a un accord avec une salle et avec un concept, une conversation à trois peut s’ouvrir. Lumen y reste anonyme, sauf s’il en décide autrement.",
       "La roue n’appartient qu’à Lumen. Une projection reste privée. Elle n’est pas envoyée, et ce n’est pas un accord.",
+      "Pulse peut devenir Lumen, et Lumen peut devenir la salle. Un Muse ne change pas de regard.",
     ],
     regardHint:
       "Chaque regard est une entrée dans la même maison. Ce que vous retenez comme Lumen parvient à l’autre sans nom.",
@@ -337,6 +367,20 @@ export const copy: Record<Lang, Dict> = {
     holdBoth: "Retenir les deux",
     heldBoth: "Les deux sont retenus. Rien de vous n’a été montré.",
     projectHint: "Tournez chaque côté. Alignez une salle et un concept.",
+    fusion: "Fusion",
+    likePair: "Aimer cette paire",
+    likedPair: "Aimée",
+    unlikePair: "Retirer",
+    pairHint: "Aimez une idée à une salle. La fusion reste avec vous.",
+    becomeLumen: "Devenir Lumen",
+    becomePulse: "Devenir la salle",
+    museFixed: "Un créatif reste créatif.",
+    switchHint: "La salle et le capital peuvent changer de regard. Le concept, non.",
+    matchKicker: "Matching",
+    matchDone: "Accompli.",
+    createGroup: "Créer le groupe",
+    groupLine: "Les trois partagent une salle. Lumen n’est pas nommé.",
+    groupReady: "Les deux ont répondu. Le groupe peut s’ouvrir.",
   },
 };
 

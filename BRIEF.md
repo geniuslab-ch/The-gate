@@ -27,6 +27,8 @@ Pulse and Muse are visible to each other and to Lumen. Lumen browses invisibly.
 9. A mutual hold between a Pulse and a Muse is a named correspondence. It is not a Lumen match and must not borrow the anonymous pattern.
 10. The Muse’s written brief and notes unlock only inside an open room. They are not on the card.
 11. The projection wheel is Lumen’s alone. Generating or keeping a picture sends nothing and opens no room. Holding both, afterwards, is the ordinary unnamed interest.
+12. Pulse may become Lumen, and Lumen may become the room, whenever they wish. A Muse cannot change regard.
+13. Liking a pair on the wheel binds an idea to a room, still unnamed. Fusion is the private preview. A returned interest, or a mutual hold, is a match: a spark, then the room. When both have answered, Lumen may create the group of three.
 
 ## Screens
 

@@ -158,7 +158,7 @@ export function Salon() {
                 onClick={() => openTrio(item.pulseId, item.museId)}
                 className="mt-5 min-h-12 text-xs tracking-widest text-gold uppercase"
               >
-                {dict.trioOpen}
+                {dict.createGroup}
               </button>
             </article>
           );

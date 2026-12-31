@@ -41,6 +41,14 @@ export type KeptProjection = {
   at: number;
 };
 
+export type PairLike = { pulseId: string; museId: string; at: number };
+
+export type Spark = {
+  line: string;
+  chat: ChatRef;
+  group: boolean;
+};
+
 type State = {
   lang: Lang;
   entered: boolean;
@@ -57,7 +65,11 @@ type State = {
   peerMessages: Record<string, Msg[]>;
   trios: Trio[];
   projections: KeptProjection[];
+  pairLikes: PairLike[];
+  spark: Spark | null;
   keepProjection: (pulseId: string, museId: string, url: string | null) => void;
+  togglePair: (pulseId: string, museId: string) => void;
+  dismissSpark: () => void;
   setLang: (lang: Lang) => void;
   enter: (role: Role) => void;
   setPerspective: (role: Role) => void;
@@ -138,6 +150,8 @@ function blank(): Pick<
   | "peerMessages"
   | "trios"
   | "projections"
+  | "pairLikes"
+  | "spark"
 > {
   return {
     entered: false,
@@ -154,6 +168,8 @@ function blank(): Pick<
     peerMessages: {},
     trios: [],
     projections: [],
+    pairLikes: [],
+    spark: null,
   };
 }
 
@@ -168,8 +184,12 @@ export const useLumen = create<State>()(
       ...blank(),
       setLang: (lang) => set({ lang }),
       enter: (role) => set({ entered: true, perspective: role, screen: "feed", maison: false, chat: null }),
-      setPerspective: (role) =>
-        set({ perspective: role, screen: "feed", chat: null, dossierId: null, maison: false }),
+      setPerspective: (role) => {
+        const current = get().perspective;
+        if (current === "muse" || role === "muse") return;
+        const screen = role === "pulse" && get().screen === "wheel" ? "feed" : get().screen;
+        set({ perspective: role, screen, chat: null, dossierId: null, maison: false });
+      },
       setPrivateName: (name) => set({ privateName: name.slice(0, 48) }),
       setScreen: (screen) => {
         if (screen === "wheel" && get().perspective !== "lumen") return;
@@ -223,13 +243,17 @@ export const useLumen = create<State>()(
         set({
           peerLikes,
           peerMessages,
-          notice: mutual
-            ? state.lang === "fr"
-              ? "Regard mutuel. La salle est ouverte."
-              : "Mutual regard. The room is open."
-            : copy[state.lang].noticeCard,
-          screen: mutual ? "chat" : state.screen,
-          chat: mutual ? { kind: "peer", key } : state.chat,
+          notice: mutual ? null : copy[state.lang].noticeCard,
+          spark: mutual
+            ? {
+                line:
+                  state.lang === "fr"
+                    ? "La salle et le concept se sont choisis."
+                    : "The room and the concept chose each other.",
+                chat: { kind: "peer", key },
+                group: false,
+              }
+            : state.spark,
           maison: false,
         });
       },
@@ -251,7 +275,15 @@ export const useLumen = create<State>()(
                 }
               : item,
           ),
-          notice: state.lang === "fr" ? "Une conversation s’est ouverte." : "A conversation has opened.",
+          notice: null,
+          spark: {
+            line:
+              state.lang === "fr"
+                ? `${profile.name} a répondu. Vous restez sans nom.`
+                : `${profile.name} answered. You stay unnamed.`,
+            chat: { kind: "interest", id },
+            group: false,
+          },
         });
       },
       respond: (id, accept) => {
@@ -265,8 +297,16 @@ export const useLumen = create<State>()(
             if (!accept) return { ...item, status: "declined" };
             return { ...item, status: "accepted", messages: [...item.messages, sys(state.lang, "opened")] };
           }),
-          screen: accept ? "chat" : state.screen,
-          chat: accept ? { kind: "interest", id } : state.chat,
+          spark: accept
+            ? {
+                line:
+                  state.lang === "fr"
+                    ? "La salle est ouverte. Lumen reste sans nom."
+                    : "The room is open. Lumen stays unnamed.",
+                chat: { kind: "interest", id },
+                group: false,
+              }
+            : state.spark,
           dossierId: null,
           maison: false,
         });
@@ -345,7 +385,11 @@ export const useLumen = create<State>()(
         if (!ready) return;
         const existing = state.trios.find((item) => item.pulseId === pulseId && item.museId === museId);
         if (existing) {
-          set({ screen: "chat", chat: { kind: "trio", id: existing.id }, maison: false, dossierId: null });
+          set({
+            spark: { line: copy[state.lang].groupLine, chat: { kind: "trio", id: existing.id }, group: true },
+            maison: false,
+            dossierId: null,
+          });
           return;
         }
         const trio: Trio = {
@@ -359,11 +403,27 @@ export const useLumen = create<State>()(
         };
         set({
           trios: [trio, ...state.trios],
-          screen: "chat",
-          chat: { kind: "trio", id: trio.id },
+          spark: { line: copy[state.lang].groupLine, chat: { kind: "trio", id: trio.id }, group: true },
           maison: false,
           dossierId: null,
         });
+      },
+      dismissSpark: () => {
+        const spark = get().spark;
+        if (!spark) return;
+        set({ spark: null, screen: "chat", chat: spark.chat, maison: false, dossierId: null });
+      },
+      togglePair: (pulseId, museId) => {
+        const state = get();
+        if (state.perspective !== "lumen") return;
+        const has = state.pairLikes.some((item) => item.pulseId === pulseId && item.museId === museId);
+        if (has) {
+          set({ pairLikes: state.pairLikes.filter((item) => item.pulseId !== pulseId || item.museId !== museId) });
+          return;
+        }
+        set({ pairLikes: [{ pulseId, museId, at: Date.now() }, ...state.pairLikes].slice(0, 12) });
+        get().like(pulseId);
+        get().like(museId);
       },
       reset: () => set({ lang: get().lang, ...blank() }),
       keepProjection: (pulseId, museId, url) => {
@@ -406,6 +466,7 @@ export const useLumen = create<State>()(
         peerMessages: state.peerMessages,
         trios: state.trios,
         projections: state.projections,
+        pairLikes: state.pairLikes,
       }),
     },
   ),
